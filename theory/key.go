@@ -2,6 +2,7 @@ package theory
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 )
@@ -11,6 +12,10 @@ type Key struct {
 	Note   []Notes
 }
 type Notes string
+
+var (
+	ErrorCh = errors.New("Аккорд не найден")
+)
 
 const (
 	A  Notes = "A"
@@ -48,6 +53,7 @@ type SaveSteps struct {
 
 func (k *Key) Gamma() (error, []Notes) {
 	T := k.Tonica
+
 	ks := KeyBD{
 		g: make(map[string][]Notes),
 	}
@@ -61,13 +67,19 @@ func (k *Key) Gamma() (error, []Notes) {
 	ks.g["Dm"] = []Notes{D, E, F, G, A, Bb, C}
 	ks.g["E"] = []Notes{E, Fs, Gs, A, B, Cs, Ds}
 	ks.g["Em"] = []Notes{E, Fs, G, A, B, C, D}
+	ks.g["F"] = []Notes{F, G, A, Bb, C, D, E}
 	ks.g["G"] = []Notes{G, A, B, Cs, D, E, Fs}
 	ks.g["Gm"] = []Notes{G, A, Bb, C, D, Eb, F}
-	// fmt.Println(ks.g[T])
+	_, exist := ks.g[T]
+	if exist != true {
+		return errors.New("Ошибка"), nil
+	}
+
+	//fmt.Println(ks.g[T])
 
 	return nil, ks.g[T]
 }
-func (k Key) FindindexCh(ch ...string) {
+func (k *Key) FindindexCh(ch ...string) error {
 	_, inG := k.Gamma()
 	var IndexChord []int // для сохронений индексов
 	var TypeCh []string
@@ -76,31 +88,43 @@ func (k Key) FindindexCh(ch ...string) {
 	var slNote []Notes
 	for _, s := range ch {
 		slNote = append(slNote, Notes(s))
+
 	}
 	for i, _ := range slNote {
 		switch i { // Если тут индексы по порядку то он будет всех проверять
 		case 0:
 			firsChar := Notes([]rune(slNote[0])[0]) // Разделение первой буквы
 			rest := string([]rune(slNote[0])[1:])
-			// Тут уже поис с помощю буквы Гаммы
+			// Тут уже поиск с помощю буквы Гаммы
+
+			found := false //Флаг для проверки (Индивидуальная проверка для case 0)
 			for i, Letter := range inG {
 				if Letter == firsChar {
 					IndexChord = append(IndexChord, i)
 					fmt.Print(ToRoman(i), rest, "  ")
 					TypeCh = append(TypeCh, rest)
+					found = true
 				}
-
 			}
+			if !found {
+				return fmt.Errorf("1")
+			}
+
 		case 1:
 			firsChar := Notes([]rune(slNote[1])[0])
 			rest := string([]rune(slNote[1])[1:])
+			found := false
 			for i, Letter := range inG {
 				if Letter == firsChar {
 					IndexChord = append(IndexChord, i)
 					fmt.Print(ToRoman(i), rest, "  ")
 					TypeCh = append(TypeCh, rest)
+					found = true
 
 				}
+			}
+			if !found {
+				return fmt.Errorf("первая нота '%s' не найдена в гамме", firsChar)
 			}
 		case 2:
 			firsChar := Notes([]rune(slNote[2])[0])
@@ -215,6 +239,7 @@ func (k Key) FindindexCh(ch ...string) {
 	//fmt.Println(IndxCh.save)
 
 	// Мне нужно выяснить сколько аккордов было написано и написать так при каждой итераций он их разделял и выводил их на ружу. Затем я их вычеслю в гамме и найду их индекс в гамме и выведу на ружу
+	return nil
 }
 func BaseSteps() *SaveSteps {
 	return &SaveSteps{save: make(map[string][]int), saveType: make(map[string][]string)}
