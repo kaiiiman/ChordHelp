@@ -3,12 +3,14 @@ package menu
 import (
 	"bufio"
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"github/kaiiiman/ChordHelp/theory"
 	"log"
 	"os"
 	"strings"
+	"unicode"
 )
 
 var allChords []string
@@ -24,6 +26,14 @@ func Menu() error {
 	for {
 		fmt.Println("Напишите тональность: ")
 		_, err := fmt.Scan(&Ans)
+		// Добавиль редактор чтобы не было ошибок при заглавных букв
+		if len(Ans) > 0 {
+			runes := []rune(Ans)
+			runes[0] = unicode.ToUpper(runes[0])
+			runes[1] = unicode.ToLower(runes[1])
+			Ans = string(runes)
+
+		}
 		Keys := theory.NewKey(Ans)
 		if err != nil {
 			return err
@@ -57,8 +67,6 @@ func process(s string) (string, error) {
 func AddChord(tune *theory.Key) error {
 	fmt.Print("Напишите последовательнсоть аккорды чтобы я конвертировал их в римские цифры: ")
 
-	// R := RumsChSave()
-
 	for {
 		ReadInputString(&buf)
 		for {
@@ -81,10 +89,24 @@ func AddChord(tune *theory.Key) error {
 		switch !ex {
 		case false:
 			{
-				//allChords2 = allChords
+				// Локальная сохроняем процесс при добавлений
+				g := theory.TypeCh
+				saveTypeCh(g)
+				// Json save
+				data, err := os.ReadFile("data.json")
+				if err != nil {
+					log.Fatal(err)
+				}
+				var config []int // cofig сосуд для индексов
+				err = json.Unmarshal(data, &config)
+				saveConf(config)
+				if err != nil {
+					log.Fatal(err)
+				}
 				continue
 			}
 		case true:
+
 			{
 				//D := append(allChords2, allChords...)
 				//fmt.Println("\nВсе аккорды:", strings.Join(D, " "))
@@ -108,7 +130,7 @@ func ReadInputString(buf *bytes.Buffer) []string {
 		buf.WriteString(input)
 	}
 	input = strings.TrimSpace(input)
-	chords := strings.Split(input, " ") // Пробел между вводами//
+	chords := strings.Split(input, " ") // Пробел между вводами/
 	allChords = append(allChords, chords...)
 	return chords
 
@@ -116,20 +138,61 @@ func ReadInputString(buf *bytes.Buffer) []string {
 
 // outputBuf.WriteString(input)
 // return strings.Split(input, " ")
+var TypeChAll []string
+var ConfigAll []int // cofig сосуд для индексов
+func saveConf(conf []int) {
+	for i := range conf {
+		ConfigAll = append(ConfigAll, i)
 
+	}
+}
+func saveTypeCh(t []string) {
+	for _, i := range t {
+		TypeChAll = append(TypeChAll, i)
+	}
+}
 func YesorNo() bool {
 	fmt.Println("Вы хотите добавить еще аккорд ? (y/n): ")
 	var confirm string
 	fmt.Scan(&confirm)
 	if strings.ToLower(confirm) == "y" {
 		fmt.Println("Добовление аккорда продолжается...")
+
 		return true
 	} else {
-
-		fmt.Printf("Итоговый список аккордов:%s", resultSlice())
+		fmt.Printf("Итоговый список аккордов:%s\n", resultSlice())
+		RumResult()
 
 	}
 	return false
+}
+func RumResult() { //  импорт тип аккорда
+	// Если мы нажмем n то у нас переход будет сюда и добавить конечные изменение списка аккорда ты
+	g := theory.TypeCh
+	saveTypeCh(g)
+	// Json save
+	data, err := os.ReadFile("data.json") // data - мы внедряем индексы json в var
+	if err != nil {
+		log.Fatal(err)
+		//allChords2 = allChords
+	}
+	var config []int // cofig сосуд для индексов
+	err = json.Unmarshal(data, &config)
+	saveConf(config)
+
+	if err != nil {
+		log.Fatal(err)
+		//allChords2 = allChords
+	}
+	// Тут уже дизайн вывода
+	fmt.Print("[")
+	for i, _ := range ConfigAll {
+		if i > 0 {
+			fmt.Print(" ")
+		}
+		fmt.Printf("%s%v", theory.ToRoman(i), TypeChAll[i]) // соединил тип с остальным частями аккорда
+	}
+	fmt.Print("]")
 }
 
 // При удаление не будет неровностей. Сделали шаблонно
@@ -137,6 +200,7 @@ func resultSlice() []string {
 	// Создаем новый слайс без пустых и пробельных элементов
 	result := make([]string, 0)
 	for _, item := range allChords {
+
 		trimmed := strings.TrimSpace(item)
 		if trimmed != "" {
 			result = append(result, trimmed)
