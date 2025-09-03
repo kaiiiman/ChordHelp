@@ -1,46 +1,44 @@
-package theory
+package domain
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 )
-
-var TypeCh []string
 
 type Key struct {
 	Tonica string
 	Note   []Notes
 }
-type Notes string
-
-var (
-	ErrorCh = errors.New("Аккорд не найден")
-)
-
-const (
-	A  Notes = "A"
-	As       = "A#"
-	Bb       = "Bb"
-	B        = "B"
-	C        = "C"
-	Cs       = "C#"
-	Db       = "Db"
-	D        = "D"
-	Ds       = "D#"
-	Eb       = "Eb"
-	E        = "E"
-	F        = "F"
-	Fs       = "F#"
-	G        = "G"
-	Gs       = "G#"
-	Ab       = "Ab"
-)
 
 type KeyBD struct {
-	g map[string][]Notes
+	G map[string][]Notes
+}
+
+func (k *Key) Gamma() (error, []Notes) {
+	T := k.Tonica
+
+	ks := KeyBD{
+		G: make(map[string][]Notes),
+	}
+	ks.G["A"] = []Notes{A, B, Cs, D, E, Fs, Gs}
+	ks.G["Am"] = []Notes{A, B, C, D, E, F, G}
+	ks.G["B"] = []Notes{B, Cs, Ds, E, Fs, Gs, As}
+	ks.G["Bm"] = []Notes{B, Cs, D, E, Fs, G, A}
+	ks.G["C"] = []Notes{C, D, E, F, G, A, B}
+	ks.G["Cm"] = []Notes{C, D, Eb, F, G, Ab, Bb}
+	ks.G["D"] = []Notes{D, E, Fs, Gs, A, B, Cs}
+	ks.G["Dm"] = []Notes{D, E, F, G, A, Bb, C}
+	ks.G["E"] = []Notes{E, Fs, Gs, A, B, Cs, Ds}
+	ks.G["Em"] = []Notes{E, Fs, G, A, B, C, D}
+	ks.G["F"] = []Notes{F, G, A, Bb, C, D, E}
+	ks.G["G"] = []Notes{G, A, B, Cs, D, E, Fs}
+	ks.G["Gm"] = []Notes{G, A, Bb, C, D, Eb, F}
+	_, exist := ks.G[T]
+	if !exist {
+		return errors.New("Ошибка"), nil
+	}
+	return nil, ks.G[T]
 }
 
 func NewKey(ton string) *Key {
@@ -49,39 +47,28 @@ func NewKey(ton string) *Key {
 	}
 }
 
-type SaveSteps struct {
-	Save     map[string][]int
-	SaveType map[string][]string
+// Dependency Injection
+func (k *Key) ConverKey(tune string) error {
+	sa := NewKey(tune)
+	_, inG := sa.Gamma()
+	_, inD, inType := BaseSteps().Load()
+	fmt.Println("")
+	for i, idx := range inD {
+		if idx >= 0 && idx < len(inG) && i < len(inType) {
+
+			fmt.Print(inG[idx], inType[i], " ")
+
+		} else {
+			fmt.Printf("Индекс %d вне диапазона\n", idx)
+		}
+	}
+	// конвертация стирнг -> Notes
+	return nil
 }
 
-func (k *Key) Gamma() (error, []Notes) {
-	T := k.Tonica
+// Ищем индекс
+var TypeCh []string
 
-	ks := KeyBD{
-		g: make(map[string][]Notes),
-	}
-	ks.g["A"] = []Notes{A, B, Cs, D, E, Fs, Gs}
-	ks.g["Am"] = []Notes{A, B, C, D, E, F, G}
-	ks.g["B"] = []Notes{B, Cs, Ds, E, Fs, Gs, As}
-	ks.g["Bm"] = []Notes{B, Cs, D, E, Fs, G, A}
-	ks.g["C"] = []Notes{C, D, E, F, G, A, B}
-	ks.g["Cm"] = []Notes{C, D, Eb, F, G, Ab, Bb}
-	ks.g["D"] = []Notes{D, E, Fs, Gs, A, B, Cs}
-	ks.g["Dm"] = []Notes{D, E, F, G, A, Bb, C}
-	ks.g["E"] = []Notes{E, Fs, Gs, A, B, Cs, Ds}
-	ks.g["Em"] = []Notes{E, Fs, G, A, B, C, D}
-	ks.g["F"] = []Notes{F, G, A, Bb, C, D, E}
-	ks.g["G"] = []Notes{G, A, B, Cs, D, E, Fs}
-	ks.g["Gm"] = []Notes{G, A, Bb, C, D, Eb, F}
-	_, exist := ks.g[T]
-	if exist != true {
-		return errors.New("Ошибка"), nil
-	}
-
-	//fmt.Println(ks.g[T])
-
-	return nil, ks.g[T]
-}
 func (k *Key) FindindexCh(ch ...string) error {
 	_, inG := k.Gamma()
 	var IndexChord []int // для сохронений индексов
@@ -483,65 +470,7 @@ func (k *Key) FindindexCh(ch ...string) error {
 	} // Тут уже процесс сохронение
 	IndxCh.Save["Save"] = IndexChord
 	IndxCh.SaveType["SaveType"] = TypeCh
-	IndxCh.saves(IndexChord, TypeCh)
+	IndxCh.Saves(IndexChord, TypeCh)
 	// Мне нужно выяснить сколько аккордов было написано и написать так при каждой итераций он их разделял и выводил их на ружу. Затем я их вычеслю в гамме и найду их индекс в гамме и выведу на ружу
 	return nil
 }
-func BaseSteps() *SaveSteps {
-	return &SaveSteps{Save: make(map[string][]int), SaveType: make(map[string][]string)}
-}
-func (s *SaveSteps) saves(sv []int, st []string) error {
-	file, err := os.Create("data.json")
-	if err != nil {
-		return err
-	}
-	defer file.Close()
-
-	encoder := json.NewEncoder(file)
-	err = encoder.Encode(sv)
-	//err = encoder.Encode(st)
-	if err != nil {
-		return err
-	}
-	//fmt.Println("\nМапа сохранена в файл data.json")
-	return nil
-}
-
-func (s *SaveSteps) load() (error, []int, []string) {
-	file, err := os.Open("data.json")
-	if err != nil {
-		return err, nil, nil
-	}
-	defer file.Close()
-
-	var loadedData []int
-	var Types []string
-	decoder := json.NewDecoder(file)
-	err = decoder.Decode(&loadedData)
-	err = decoder.Decode(&Types)
-	if err != nil {
-		return err, nil, nil
-	}
-	//	fmt.Printf("\nЗагруженная мапа из файла:%d", loadedData)
-	return nil, loadedData, Types
-}
-
-func (k *Key) ConverKey(tune string) error {
-	sa := NewKey(tune)
-	_, inG := sa.Gamma()
-	_, inD, inType := BaseSteps().load()
-	fmt.Println("")
-	for i, idx := range inD {
-		if idx >= 0 && idx < len(inG) && i < len(inType) {
-
-			fmt.Print(inG[idx], inType[i], " ")
-
-		} else {
-			fmt.Printf("Индекс %d вне диапазона\n", idx)
-		}
-	}
-	// конвертация стирнг -> Notes
-	return nil
-}
-
-// Реализовать данные гамм и тональностей. Затем при поиске Тоники сразу выдает гамму

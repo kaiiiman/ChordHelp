@@ -1,4 +1,4 @@
-package menu
+package process
 
 import (
 	"encoding/json"

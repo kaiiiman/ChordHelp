@@ -1,8 +1,10 @@
 build: 
-	go build -o bin/ChordHelp 
+	go build -o bin/ChordHelp ./cmd
+
 
 run: build 
-	./bin/ChordHelp
+	./bin/ChordHelp ./cmd
+
 
 test: 
 	go test -v ./...
