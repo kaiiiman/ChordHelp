@@ -22,17 +22,31 @@ func (k *Key) Gamma() (error, []Notes) {
 		G: make(map[string][]Notes),
 	}
 	ks.G["A"] = []Notes{A, B, Cs, D, E, Fs, Gs}
+	ks.G["A#m"] = []Notes{As, Bs, Cs, Ds, Es, Fs, Gs}
+	ks.G["Ab"] = []Notes{Ab, Bb, C, Db, Eb, F, G}
+	ks.G["Abm"] = []Notes{Ab, Bb, Cb, Db, Eb, Fb, Gb}
 	ks.G["Am"] = []Notes{A, B, C, D, E, F, G}
+	ks.G["Bb"] = []Notes{Bb, C, D, Eb, F, G, A}
 	ks.G["B"] = []Notes{B, Cs, Ds, E, Fs, Gs, As}
 	ks.G["Bm"] = []Notes{B, Cs, D, E, Fs, G, A}
 	ks.G["C"] = []Notes{C, D, E, F, G, A, B}
+	ks.G["C#"] = []Notes{Cs, Ds, Es, Fs, Gs, As, Bs}
+	ks.G["Cb"] = []Notes{Cb, Db, Eb, Fb, Gb, Ab, Bb}
+	ks.G["C#m"] = []Notes{Cs, Ds, E, Fs, Gs, A, B}
 	ks.G["Cm"] = []Notes{C, D, Eb, F, G, Ab, Bb}
-	ks.G["D"] = []Notes{D, E, Fs, Gs, A, B, Cs}
+	ks.G["D"] = []Notes{D, E, Fs, G, A, B, Cs}
 	ks.G["Dm"] = []Notes{D, E, F, G, A, Bb, C}
+	ks.G["D#m"] = []Notes{Ds, Es, Fs, Gs, As, B, Cs}
+	ks.G["Eb"] = []Notes{Eb, F, G, Ab, Bb, C, D}
+	ks.G["Ebm"] = []Notes{Eb, F, Gb, Ab, Bb, Cb, Db}
 	ks.G["E"] = []Notes{E, Fs, Gs, A, B, Cs, Ds}
 	ks.G["Em"] = []Notes{E, Fs, G, A, B, C, D}
 	ks.G["F"] = []Notes{F, G, A, Bb, C, D, E}
+	ks.G["Fm"] = []Notes{F, G, Ab, Bb, C, Db, Eb}
+	ks.G["F#m"] = []Notes{Fs, Gs, A, B, Cs, D, E}
+	ks.G["Gb"] = []Notes{Gb, Ab, Bb, Cb, Db, Eb}
 	ks.G["G"] = []Notes{G, A, B, Cs, D, E, Fs}
+	ks.G["G#m"] = []Notes{Fs, Gs, As, B, Cs, Ds, Es}
 	ks.G["Gm"] = []Notes{G, A, Bb, C, D, Eb, F}
 	_, exist := ks.G[T]
 	if !exist {
