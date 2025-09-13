@@ -37,7 +37,7 @@ func AddChord(tune *domain.Key) error {
 			{
 				// Локальная сохроняем процесс при добавлений
 				g := domain.TypeCh
-				saveTypeCh(g)
+				SaveTypeCh(g)
 				// Json save
 				data, err := os.ReadFile("data.json")
 				if err != nil {

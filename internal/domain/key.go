@@ -82,10 +82,13 @@ func (k *Key) ConverKey(tune string) error {
 
 // Ищем индекс
 var TypeCh []string
+var IndexChord []int
 
 func (k *Key) FindindexCh(ch ...string) error {
+	TypeCh = []string{}
+	IndexChord = []int{}
 	_, inG := k.Gamma()
-	var IndexChord []int // для сохронений индексов
+	IndexChord = []int{} // для сохронений индексов
 	IndxCh := BaseSteps()
 	// конвертация стринг -> Notes
 	var slNote []Notes
@@ -481,7 +484,8 @@ func (k *Key) FindindexCh(ch ...string) error {
 				}
 			}
 		}
-	} // Тут уже процесс сохронение
+	}
+	// Тут уже процесс сохронение
 	IndxCh.Save["Save"] = IndexChord
 	IndxCh.SaveType["SaveType"] = TypeCh
 	IndxCh.Saves(IndexChord, TypeCh)

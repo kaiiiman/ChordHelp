@@ -8,7 +8,7 @@ func saveConf(conf []int) {
 
 	}
 }
-func saveTypeCh(t []string) {
+func SaveTypeCh(t []string) {
 	for _, i := range t {
 		TypeChAll = append(TypeChAll, i)
 	}

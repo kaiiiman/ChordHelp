@@ -11,7 +11,7 @@ import (
 func RumResult() { //  импорт тип аккорда
 	// Если мы нажмем n то у нас переход будет сюда и добавить конечные изменение списка аккорда ты
 	g := domain.TypeCh
-	saveTypeCh(g)
+	SaveTypeCh(g)
 	// Json save
 	data, err := os.ReadFile("data.json") // data - мы внедряем индексы json в var
 	if err != nil {

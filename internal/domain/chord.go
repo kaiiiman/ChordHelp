@@ -1,5 +1,7 @@
 package domain
 
+import "sync"
+
 type Steps int
 
 const (
@@ -12,10 +14,22 @@ const (
 	VII Steps = 6
 )
 
+var (
+	chordIndex int
+	indexMutex sync.Mutex
+)
+
 func ToRoman(i int) string {
+	indexMutex.Lock()
+	defer indexMutex.Unlock()
 	romans := []string{"I", "II", "III", "IV", "V", "VI", "VII"}
 	if i >= 0 && int(i) < len(romans) {
 		return romans[i]
 	}
 	return "?"
+}
+func ResetChordIndex() {
+	indexMutex.Lock()
+	defer indexMutex.Unlock()
+	chordIndex = 0
 }

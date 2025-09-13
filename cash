@@ -1,0 +1,38 @@
+	input = strings.TrimSpace(input)
+			if _, exists := userStates[chatID]; exists {
+				switch userStates[chatID] {
+				case "waiting_tone":
+					delete(userStates, chatID)
+					a := initfunc.GetGamma(input)
+					result := strings.Join(a, " ")
+					Tune = result
+					return fmt.Sprintf("🎹%s Гамма %s\n", result, input)
+				case "waiting_chord":
+					waitingForChors[chatID] = true
+					delete(userStates, chatID)
+					k := initfunc.Key(Tune)
+					if waitingForChors[chatID] {
+						initfunc.GetChords(input, k)
+						/*if err != nil {
+							return `Аккорд не верный. Напишите занова`
+						}*/
+						waitingForChors[chatID] = false
+						c := initfunc.EditingChords()
+						r := strings.Join(c, " ")
+						return r
+					}
+				}
+			}
+			// Меню. Выбор команд и тд
+			switch input {
+			case "start", "начать":
+				return initfunc.GetWelcomeMessage()
+			case "gamma":
+				userStates[chatID] = "waiting_tone"
+				return "🎵 Напишите тональность (например: C, Am, F#)"
+			case "chord":
+				userStates[chatID] = "waiting_chord"
+				return `Напишите аккорды`
+			default:
+				return `Text command "start", "gamma","chord"`
+			}

@@ -36,6 +36,7 @@ func (s *SaveSteps) Load() (error, []int, []string) {
 	}
 	defer file.Close()
 
+
 	var loadedData []int
 	var Types []string
 	decoder := json.NewDecoder(file)
